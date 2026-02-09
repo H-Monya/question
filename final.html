@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>No Choice 😌</title>
+  <style>
+    body{
+      margin:0; height:100vh; overflow:hidden;
+      display:grid; place-items:center;
+      font-family: Arial, sans-serif;
+      text-align:center;
+      background: linear-gradient(135deg, #ff4d8d, #ffd6e8);
+      color:#fff;
+      position: relative;
+    }
+    .card{
+      background: rgba(255,255,255,0.15);
+      padding: 40px 26px;
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+      backdrop-filter: blur(7px);
+      width: min(640px, 92vw);
+      position: relative;
+      z-index: 2;
+    }
+    h1{ margin:0 0 10px; font-size:2.2rem; }
+    h2{ margin:8px 0; font-weight: 700; }
+    p{ margin:14px 0 0; opacity:.9; }
+
+    /* Floating hearts */
+    .heart{
+      position:absolute;
+      user-select:none;
+      pointer-events:none;
+      opacity:0.9;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18));
+      animation: floatUp linear forwards;
+      z-index: 1;
+    }
+    @keyframes floatUp{
+      from { transform: translateY(40px) scale(.9); opacity:0; }
+      10%  { opacity:1; }
+      to   { transform: translateY(-110vh) scale(1.25); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1 id="title"></h1>
+    <h2 id="line1"></h2>
+    <h2 id="line2"></h2>
+    <p>(click for fireworks 💥)</p>
+  </div>
+
+  <!-- Fireworks/confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    // ✅ Message tracking (choice=yes or choice=no)
+    const params = new URLSearchParams(window.location.search);
+    const choice = params.get("choice");
+
+    const title = document.getElementById("title");
+    const line1 = document.getElementById("line1");
+    const line2 = document.getElementById("line2");
+
+    if (choice === "no") {
+      title.textContent = "Tough love 😌";
+      line1.textContent = "You really thought you could say no?";
+      line2.textContent = "You’re my Valentine 💘💖";
+    } else {
+      title.textContent = "You don’t have a choice 😏";
+      line1.textContent = "But I appreciate the enthusiasm.";
+      line2.textContent = "You’re my Valentine 💘";
+    }
+
+    // Hearts everywhere
+    const hearts = ["💖","💘","💗","💕","💞","💓","💝"];
+    function spawnHeart(){
+      const el = document.createElement("div");
+      el.className = "heart";
+      el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+      el.style.left = Math.random()*100 + "vw";
+      el.style.fontSize = (16 + Math.random()*34) + "px";
+      el.style.animationDuration = (3 + Math.random()*4) + "s";
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 8000);
+    }
+    setInterval(spawnHeart, 150);
+
+    // Fireworks burst
+    function fireworks(){
+      const end = Date.now() + 900;
+      (function frame(){
+        confetti({ particleCount: 10, spread: 80, origin: { x: 0.2, y: 0.75 } });
+        confetti({ particleCount: 10, spread: 80, origin: { x: 0.8, y: 0.75 } });
+        confetti({ particleCount: 14, spread: 120, startVelocity: 35, origin: { x: 0.5, y: 0.45 } });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    // Auto fireworks on load + click for more
+    window.addEventListener("load", () => { fireworks(); setTimeout(fireworks, 450); });
+    document.addEventListener("click", fireworks);
+    document.addEventListener("touchstart", fireworks, { passive:true });
+  </script>
+</body>
+</html>

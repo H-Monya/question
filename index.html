@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valentine?</title>
+  <style>
+    body{
+      margin:0;
+      height:100vh;
+      overflow:hidden;
+      display:grid;
+      place-items:center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ffd6e8, #fff1f7);
+      text-align:center;
+      position: relative;
+    }
+
+    .card{
+      background: rgba(255,255,255,0.85);
+      border-radius: 24px;
+      padding: 36px 26px;
+      width: min(560px, 92vw);
+      min-height: 220px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+      backdrop-filter: blur(6px);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1{ margin:0 0 14px; font-size:2rem; }
+    p{ margin:0; opacity:.8; }
+
+    .btns{
+      margin-top: 22px;
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+      min-height: 56px;
+      position: relative;
+      z-index: 3;
+    }
+
+    button{
+      font-size: 18px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      transition: transform .12s ease;
+      position: relative;
+    }
+    button:hover{ transform: translateY(-2px) scale(1.02); }
+
+    .yes{ background:#ff4d8d; color:#fff; }
+    .no{ background:#fff; }
+
+    /* Floating hearts */
+    .heart{
+      position: absolute;
+      user-select:none;
+      pointer-events:none;
+      opacity:0.85;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.12));
+      animation: floatUp linear forwards;
+      z-index: 1;
+    }
+    @keyframes floatUp{
+      from { transform: translateY(40px) scale(.9); opacity:0; }
+      10%  { opacity:.9; }
+      to   { transform: translateY(-110vh) scale(1.2); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Will you be my Valentine? 💘</h1>
+    <p>Choose wisely… (not that it matters 😌)</p>
+
+    <div class="btns">
+      <button class="yes" onclick="location.href='final.html'">Yes 💖</button>
+      <button class="no" id="noBtn" onclick="location.href='sure.html'">No 🙃</button>
+    </div>
+  </div>
+
+  <script>
+    // Floating hearts everywhere
+    const hearts = ["💖","💘","💗","💕","💞","💓","💝"];
+    function spawnHeart(){
+      const el = document.createElement("div");
+      el.className = "heart";
+      el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+      el.style.left = Math.random()*100 + "vw";
+      el.style.fontSize = (14 + Math.random()*28) + "px";
+      el.style.animationDuration = (3 + Math.random()*4) + "s";
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 8000);
+    }
+    setInterval(spawnHeart, 180);
+
+    <script>
+  // Floating hearts everywhere (keep yours as-is above)
+
+  const noBtn = document.getElementById("noBtn");
+  const card = document.querySelector(".card");
+
+  let dodges = 0;
+  const MAX_DODGES = 5;
+  let t = 0;
+
+  function animateNoButton() {
+    const r = card.getBoundingClientRect();
+
+    const centerX = r.left + r.width / 2;
+    const centerY = r.top + r.height / 2;
+
+    const bw = noBtn.offsetWidth;
+    const bh = noBtn.offsetHeight;
+
+    // Safe circular path
+    const radiusX = Math.min(200, window.innerWidth / 3);
+    const radiusY = Math.min(120, window.innerHeight / 4);
+
+    const pad = 10;
+    const minX = pad;
+    const minY = pad;
+    const maxX = window.innerWidth - bw - pad;
+    const maxY = window.innerHeight - bh - pad;
+
+    // Smooth circular motion
+    let x = centerX + radiusX * Math.cos(t) - bw / 2;
+    let y = centerY + radiusY * Math.sin(t) - bh / 2;
+
+    // Clamp so it NEVER goes off screen
+    x = Math.max(minX, Math.min(maxX, x));
+    y = Math.max(minY, Math.min(maxY, y));
+
+    noBtn.style.position = "fixed";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+    noBtn.style.zIndex = 9999;
+
+    t += 0.02; // movement speed
+    requestAnimationFrame(animateNoButton);
+  }
+
+  // Start movement immediately
+  requestAnimationFrame(animateNoButton);
+
+  // Dodge counter (does NOT affect movement)
+  function registerDodge() {
+    if (dodges < MAX_DODGES) {
+      dodges++;
+      if (dodges === MAX_DODGES) {
+        noBtn.textContent = "Fine 😤";
+      }
+    }
+  }
+
+  noBtn.addEventListener("mouseenter", registerDodge);
+  noBtn.addEventListener("touchstart", (e) => {
+    if (dodges < MAX_DODGES) e.preventDefault();
+    registerDodge();
+  }, { passive: false });
+</script>
+
+  </script>
+</body>
+</html>
